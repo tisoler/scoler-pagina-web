@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Send, CheckCircle, HelpCircle } from 'lucide-react';
+import { TurnstileWidget } from './TurnstileWidget';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -13,11 +14,21 @@ export default function ContactForm() {
 
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [formError, setFormError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const contactApiUrl = import.meta.env.VITE_CONTACT_API_URL ?? 'https://chasqui.tisoler.net.ar/v1';
+  const turnstileSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || undefined;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setFormStatus('error');
+      setFormError('Completá la verificación de seguridad antes de enviar.');
+      return;
+    }
+
     setFormStatus('loading');
     setFormError('');
 
@@ -34,6 +45,7 @@ export default function ContactForm() {
           telefono: formData.telefono,
           volumen: formData.volumen,
           mensaje: formData.mensaje,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -55,6 +67,9 @@ export default function ContactForm() {
     } catch (error) {
       setFormStatus('error');
       setFormError(error instanceof Error ? error.message : 'No pudimos enviar tu mensaje.');
+    } finally {
+      setTurnstileToken('');
+      setTurnstileReset((n) => n + 1);
     }
   };
 
@@ -217,6 +232,16 @@ export default function ContactForm() {
                       placeholder="Cuéntanos un poco más sobre la antigüedad de la deuda o detalles adicionales..."
                     />
                   </div>
+
+                  {turnstileSiteKey && (
+                    <div className="flex justify-center">
+                      <TurnstileWidget
+                        siteKey={turnstileSiteKey}
+                        resetSignal={turnstileReset}
+                        onToken={setTurnstileToken}
+                      />
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <button

@@ -7,8 +7,8 @@ WORKDIR /app
 # Copiar archivos de dependencias
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Instalar pnpm
-RUN npm install -g pnpm
+# Instalar pnpm (pineado a v10: el lockfile y pnpm.overrides usan formato de pnpm 10)
+RUN npm install -g pnpm@10.28.2
 
 # Instalar dependencias
 RUN pnpm install --frozen-lockfile
@@ -19,6 +19,8 @@ COPY . .
 # Variables de entorno para el build (se pasan como build args)
 ARG VITE_CONTACT_API_URL=https://chasqui.tisoler.net.ar/v1
 ENV VITE_CONTACT_API_URL=$VITE_CONTACT_API_URL
+ARG VITE_TURNSTILE_SITE_KEY=
+ENV VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
 
 # Construir la aplicación
 RUN pnpm run build
