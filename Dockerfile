@@ -1,6 +1,6 @@
 # Dockerfile para gestion-cobranza-landing-page (React/Vite)
 
-FROM node:24.22.1-alpine AS builder
+FROM node:24.22.3-alpine AS builder
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Variables de entorno para el build (se pasan como build args)
-ARG VITE_CONTACT_API_URL=https://cobros.astre.net.ar/api
+ARG VITE_CONTACT_API_URL=https://chasqui.tisoler.net.ar/v1
 ENV VITE_CONTACT_API_URL=$VITE_CONTACT_API_URL
 
 # Construir la aplicación

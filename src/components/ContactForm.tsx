@@ -14,7 +14,7 @@ export default function ContactForm() {
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [formError, setFormError] = useState('');
 
-  const contactApiUrl = import.meta.env.VITE_CONTACT_API_URL ?? 'http://localhost:3070/api';
+  const contactApiUrl = import.meta.env.VITE_CONTACT_API_URL ?? 'https://chasqui.tisoler.net.ar/v1';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,12 +22,19 @@ export default function ContactForm() {
     setFormError('');
 
     try {
-      const response = await fetch(`${contactApiUrl}/mail/scoler/contacto`, {
+      const response = await fetch(`${contactApiUrl}/mail/contacto/scoler`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          nombreApellido: formData.nombre,
+          empresa: formData.empresa,
+          email: formData.email,
+          telefono: formData.telefono,
+          volumen: formData.volumen,
+          mensaje: formData.mensaje,
+        }),
       });
 
       const payload = await response.json().catch(() => null);
